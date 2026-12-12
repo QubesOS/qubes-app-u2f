@@ -331,9 +331,13 @@ class Authenticate(CommandAPDU):
             const.U2F_NONCE_SIZE, const.U2F_APPID_SIZE, 1)
 
     def execute(self, ctap: Ctap1) -> SignatureData:
+        if self.p1 == U2F_AUTH.CHECK_ONLY:
+            p1 = U2F_AUTH.CHECK_ONLY
+        else:
+            p1 = U2F_AUTH.ENFORCE
         response = ctap.send_apdu(
             ins=Ctap1.INS.AUTHENTICATE,
-            p1=0x03,
+            p1=p1,
             data=self.request_data,
         )
         result = SignatureData(response)
